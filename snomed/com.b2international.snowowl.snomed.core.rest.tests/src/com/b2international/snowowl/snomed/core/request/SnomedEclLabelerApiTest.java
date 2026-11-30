@@ -227,6 +227,7 @@ public class SnomedEclLabelerApiTest extends AbstractSnomedApiTest {
 		
 		List<String> expressionLabels = givenAuthenticatedRequest("/")
 				.contentType(ContentType.JSON)
+				.accept(ContentType.JSON)
 				.body(Map.of(
 					"expressions", List.of(conceptId),
 					"descriptionType", "fsn",
