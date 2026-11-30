@@ -71,10 +71,10 @@ public final class SnomedOWLExpressionConverter {
 		"SubAnnotationPropertyOf"
 	);
 	
-	public static final Set<String> AXIOM_TYPES_WITH_NO_RELATIONSHIPS = Set.of(
+	public static final Set<String> RELATIONSHIPLESS_AXIOM_PREFIXES = Set.of(
 		"TransitiveObjectProperty",
 		"ReflexiveObjectProperty",
-		"SubObjectPropertyOf"
+		"SubObjectPropertyOf(ObjectPropertyChain("
 	);
 	
 	private final Supplier<AxiomRelationshipConversionService> conversionService;
