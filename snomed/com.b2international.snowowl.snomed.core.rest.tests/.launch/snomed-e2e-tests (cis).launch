@@ -82,8 +82,9 @@
         <setEntry value="io.netty.transport@default:default"/>
         <setEntry value="io.reactivex.rxjava2.rxjava@default:default"/>
         <setEntry value="io.rest-assured.common@default:default"/>
-        <setEntry value="io.rest-assured.json-path@default:default"/>
-        <setEntry value="io.rest-assured.xml-path@default:default"/>
+        <setEntry value="io.rest-assured.http-client-jdk@default:default"/>
+        <setEntry value="io.rest-assured.json-path-gpath@default:default"/>
+        <setEntry value="io.rest-assured.xml-path-gpath@default:default"/>
         <setEntry value="io.rest-assured@default:default"/>
         <setEntry value="io.swagger.core.v3.swagger-annotations.jakarta@default:default"/>
         <setEntry value="io.swagger.core.v3.swagger-models.jakarta@default:default"/>
@@ -192,7 +193,7 @@
         <setEntry value="org.eclipse.xtext.xbase.lib@default:default"/>
         <setEntry value="org.eclipse.xtext@default:default"/>
         <setEntry value="org.glassfish.expressly@default:default"/>
-        <setEntry value="org.hamcrest*2.2.0@default:default"/>
+        <setEntry value="org.hamcrest@default:default"/>
         <setEntry value="org.hdrhistogram.HdrHistogram@default:default"/>
         <setEntry value="org.jetbrains.kotlin.osgi-bundle@default:default"/>
         <setEntry value="org.jspecify.jspecify@default:default"/>
