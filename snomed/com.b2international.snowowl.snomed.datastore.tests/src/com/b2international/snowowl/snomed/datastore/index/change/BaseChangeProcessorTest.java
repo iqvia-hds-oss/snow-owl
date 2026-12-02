@@ -64,7 +64,6 @@ public abstract class BaseChangeProcessorTest extends BaseRevisionIndexTest {
 			SnomedDescriptionIndexEntry.class,
 			SnomedRelationshipIndexEntry.class,
 			SnomedRefSetMemberIndexEntry.class
-//			SnomedConstraintDocument.class
 		);
 	}
 
