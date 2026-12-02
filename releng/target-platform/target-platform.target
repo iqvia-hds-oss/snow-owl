@@ -8,11 +8,6 @@
 		<unit id="org.eclipse.platform.feature.group" version="4.39.0.v20260226-0420"/>
 		<repository location="https://download.eclipse.org/eclipse/updates/4.39/R-4.39-202602260420/"/>
 	</location>
-	<!-- NOTE: Orbit repository is required to fetch an OSGi version of tagsoup required by rest-assured library -->
-	<location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-		<unit id="org.ccil.cowan.tagsoup" version="1.2.0.v201202211000"/>
-		<repository location="https://download.eclipse.org/tools/orbit/downloads/drops/R20210223232630/repository"/>
-	</location>
 	<location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
 		<unit id="org.eclipse.emf.base.feature.group" version="2.44.0.v20251210-1145"/>
 		<unit id="org.eclipse.emf.ecore.feature.group" version="2.43.0.v20251210-1145"/>
@@ -671,12 +666,6 @@
 			<dependency>
 				<groupId>io.rest-assured</groupId>
 				<artifactId>rest-assured</artifactId>
-				<version>7.0.0</version>
-				<type>jar</type>
-			</dependency>
-			<dependency>
-				<groupId>io.rest-assured</groupId>
-				<artifactId>xml-path-gpath</artifactId>
 				<version>7.0.0</version>
 				<type>jar</type>
 			</dependency>
