@@ -83,7 +83,6 @@
         <setEntry value="io.rest-assured.common@default:default"/>
         <setEntry value="io.rest-assured.http-client-jdk@default:default"/>
         <setEntry value="io.rest-assured.json-path-gpath@default:default"/>
-        <setEntry value="io.rest-assured.xml-path-gpath@default:default"/>
         <setEntry value="io.rest-assured@default:default"/>
         <setEntry value="io.swagger.core.v3.swagger-annotations.jakarta@default:default"/>
         <setEntry value="io.swagger.core.v3.swagger-models.jakarta@default:default"/>
