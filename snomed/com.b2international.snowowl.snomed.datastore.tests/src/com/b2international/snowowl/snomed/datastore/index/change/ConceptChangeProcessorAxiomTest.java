@@ -59,6 +59,40 @@ public class ConceptChangeProcessorAxiomTest extends BaseConceptPreCommitHookTes
 	}
 	
 	@Test
+	public void newInactiveAxiom() throws Exception {
+		final SnomedConceptDocument parentConcept = concept().build();
+		final SnomedConceptDocument concept = concept()
+				.memberOf(Collections.singleton(Concepts.REFSET_OWL_AXIOM))
+				.build();
+		
+		SnomedRefSetMemberIndexEntry member = createOwlAxiom(concept.getId(), 
+				String.format("SubClassOf(:%s :%s)", concept.getId(), parentConcept.getId()))
+				.active(false)
+				.build();
+		indexRevision(MAIN, concept, parentConcept, member);
+		
+		stageNew(concept);
+		stageNew(parentConcept);
+		stageNew(member);
+		
+		final ConceptChangeProcessor processor = process();
+		
+		assertEquals(2, processor.getNewMappings().size());
+		final Revision actual = processor.getNewMappings().get(concept.getId());
+		assertDocEquals(concept, actual); //No change expected in the concept document
+		assertEquals(0, processor.getDeletions().size());
+		assertEquals(0, processor.getChangedMappings().size());
+		
+		final OwlAxiomMemberChangeProcessor axiomProcessor = processAxiom();
+		final Revision actualAxiom = Iterables.getOnlyElement(axiomProcessor.getNewMappings().values());
+		SnomedRefSetMemberIndexEntry expectedAxiom = SnomedRefSetMemberIndexEntry.builder(member)
+				.classAxiomRelationships(List.of(SnomedOWLRelationshipDocument.create(Concepts.IS_A, parentConcept.getId(), 0)))
+				.build();
+		//Assert that inactive axiom also receives OWL relationships
+		assertDocEquals(expectedAxiom, actualAxiom);
+	}
+	
+	@Test
 	public void newSubClassOfAxiom() throws Exception {
 		SnomedConceptDocument concept = concept().build();
 		SnomedConceptDocument parentConcept = concept().build();
@@ -396,7 +430,8 @@ public class ConceptChangeProcessorAxiomTest extends BaseConceptPreCommitHookTes
 		statedChangedConceptIds.add(Long.parseLong(parentConcept.getId()));
 
 		stageChange(isaRelationship, SnomedRelationshipIndexEntry.builder(isaRelationship).active(true).build());
-		stageChange(member, SnomedRefSetMemberIndexEntry.builder(member).active(false).build());
+		SnomedRefSetMemberIndexEntry inactivatedAxiom = SnomedRefSetMemberIndexEntry.builder(member).active(false).build();
+		stageChange(member, inactivatedAxiom);
 		
 		final ConceptChangeProcessor processor = process();
 		
@@ -412,6 +447,12 @@ public class ConceptChangeProcessorAxiomTest extends BaseConceptPreCommitHookTes
 		
 		assertEquals(0, processor.getNewMappings().size());
 		assertEquals(0, processor.getDeletions().size());
+		
+		//Check that inactivation doesn't change the member, hence it retains its OWL relationships
+		final OwlAxiomMemberChangeProcessor axiomProcessor = processAxiom();
+		assertEquals(0, axiomProcessor.getDeletions().size());
+		assertEquals(0, axiomProcessor.getChangedMappings().size());
+		assertEquals(0, axiomProcessor.getNewMappings().size());
 	}
 	
 }
