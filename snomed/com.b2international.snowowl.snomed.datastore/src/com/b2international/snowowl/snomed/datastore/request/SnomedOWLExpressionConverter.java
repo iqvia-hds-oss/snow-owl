@@ -63,12 +63,18 @@ public final class SnomedOWLExpressionConverter {
 	
 	private static final Pattern DIGIT_PATTERN = Pattern.compile(":(?<id>\\d+)");
 	
-	private static final Set<String> AXIOM_TYPES = Set.of(
+	public static final Set<String> AXIOM_TYPES = Set.of(
 		"SubClassOf", 
 		"EquivalentClasses", 
 		"SubObjectPropertyOf", 
 		"SubDataPropertyOf",
 		"SubAnnotationPropertyOf"
+	);
+	
+	public static final Set<String> RELATIONSHIPLESS_AXIOM_PREFIXES = Set.of(
+		"TransitiveObjectProperty",
+		"ReflexiveObjectProperty",
+		"SubObjectPropertyOf(ObjectPropertyChain("
 	);
 	
 	private final Supplier<AxiomRelationshipConversionService> conversionService;
