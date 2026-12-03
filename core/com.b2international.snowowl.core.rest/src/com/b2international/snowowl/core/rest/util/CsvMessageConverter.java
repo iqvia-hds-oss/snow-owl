@@ -16,7 +16,6 @@
 package com.b2international.snowowl.core.rest.util;
 
 import java.io.IOException;
-import java.io.OutputStream;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -60,77 +59,66 @@ public class CsvMessageConverter extends AbstractHttpMessageConverter<Object> {
 	
 	@Override
 	protected void writeInternal(Object response, HttpOutputMessage output) throws IOException, HttpMessageNotWritableException {
+		final ComponentCsvMapping annotation;
 		final Collection<?> items;
+		
 		if (response instanceof Collection<?>) {
-			items = (Collection<Object>) response;
-		} else if (response instanceof CollectionResource<?>) {
-			items = ((CollectionResource<?>) response).getItems();
+			items = (Collection<?>) response;
+			annotation = null;
+		} else if (response instanceof CollectionResource<?> collectionResource) {
+			items = collectionResource.getItems();
+			annotation = collectionResource.getClass().getAnnotation(ComponentCsvMapping.class);
 		} else {
-			items = null;
+			throw new IllegalStateException("Should not happen");
 		}
 		
-		if (!items.isEmpty()) {
+		final CsvMapper mapper = new CsvMapper();
+		// XXX The mapper is auto closing the writer after the first write out for some reason
+		mapper.configure(JsonGenerator.Feature.AUTO_CLOSE_TARGET, false);
+		// This will always enable " around strings
+		mapper.enable(CsvGenerator.Feature.ALWAYS_QUOTE_STRINGS);
+		
+		if (annotation != null) {
 			output.getHeaders().setContentType(MEDIA_TYPE);
-			output.getHeaders().set(CONTENT_DISPOSITION, ATTACHMENT);
-			try (OutputStream out = output.getBody()) {
-				final CsvMapper mapper = new CsvMapper();
-				mapper.readerFor(Collection.class);
-				
-				// XXX The mapper is auto closing the writer after the first write out for some reason
-				mapper.configure(JsonGenerator.Feature.AUTO_CLOSE_TARGET, false);
-				// XXX this will enable " around strings however empty values will not be written as ""
-				mapper.enable(CsvGenerator.Feature.ALWAYS_QUOTE_STRINGS);
-				
+			output.getHeaders().set(CONTENT_DISPOSITION, ATTACHMENT);				
+			final ComponentCsvMapper<?> componentMapper = instantiateMapper(annotation);
+			// Initialize using preferred headers and collect additional dynamic headers during mapping
+			final Set<String> headers = new LinkedHashSet<>(componentMapper.getPreferredHeaders());
+			
+			final List<? extends Map<String, String>> rows = items.stream()
+				.flatMap(item -> mapUsing(componentMapper, item).stream())
+				.peek(item -> headers.addAll(item.keySet()))
+				.map(LinkedHashMap::new)
+				.toList();
+			
+			// Pad rows with empty strings for missing columns,
+			// this is not really mandatory just a styling decision
+			rows.forEach(row -> headers.forEach(header -> row.putIfAbsent(header, "")));
+			
+			final CsvSchema schema = CsvSchema.builder()
+				.setUseHeader(true)
+				.setColumnSeparator('\t')
+				.setEscapeChar('\\')
+				.addColumns(headers, ColumnType.STRING)
+				.build();
+
+			mapper.writer(schema)
+				.writeValues(output.getBody())  // Stream is closed by Spring
+				.writeAll(rows);
+		} else {
+			// Best effort conversion using default CSV mapper
+			// XXX: if there are no items then we return nothing
+			if (!items.isEmpty()) {
+				output.getHeaders().setContentType(MEDIA_TYPE);
+				output.getHeaders().set(CONTENT_DISPOSITION, ATTACHMENT);
 				Class<?> clazz = items.iterator().next().getClass();
-				ComponentCsvMapping annotation = clazz.getAnnotation(ComponentCsvMapping.class);
-
-				if (annotation != null) {
-					final ComponentCsvMapper<?> componentMapper = instantiateMapper(annotation);
-					
-					// Map each component and collect mentioned headers
-					final Set<String> encounteredHeaders = new LinkedHashSet<>();
-					final List<? extends Map<String, String>> mappedItems = items.stream()
-						.flatMap(item -> mapUsing(componentMapper, item).stream())
-						.peek(item -> encounteredHeaders.addAll(item.keySet()))
-						.toList();
-					
-					// Pre-fill headers in preferred order, but only with encountered headers,
-					// then add remaining headers as well in encountered order
-					final Set<String> headers = new LinkedHashSet<>();
-					componentMapper.getPreferredHeaderOrder().stream()	
-						.filter(encounteredHeaders::contains)
-						.forEach(headers::add);
-					headers.addAll(encounteredHeaders);
-					
-					// Pad rows with empty strings for missing columns,
-					// this is not mandatory just a styling decision
-					final List<Map<String, String>> paddedItems = mappedItems.stream()
-						.map(row -> {
-							Map<String, String> map = new LinkedHashMap<>(row);
-							headers.forEach(header -> map.computeIfAbsent(header, _ -> ""));
-							return map;
-						})
-						.toList();
-					
-					final CsvSchema schema = CsvSchema.builder()
-						.setUseHeader(true)
-						.setColumnSeparator('\t')
-						.addColumns(headers, ColumnType.STRING)
-						.build();
-
-					mapper.writer(schema)
-						.writeValues(out)
-						.writeAll(paddedItems);
-					
-				} else {
-					// Best effort conversion without CSV mapper
-					final CsvSchema schema = mapper.schemaFor(clazz)
-						.withHeader()
-						.withColumnSeparator('\t');
-					mapper.writer(schema)
-						.writeValues(out)
-						.writeAll(items);					
-				}
+				final CsvSchema schema = mapper.schemaFor(clazz)
+					.withHeader()
+					.withColumnSeparator('\t')
+					.withEscapeChar('\\');
+				mapper.writer(schema)
+					.writeValues(output.getBody())  // Stream is closed by Spring
+					.writeAll(items);
 			}
 		}
 	}

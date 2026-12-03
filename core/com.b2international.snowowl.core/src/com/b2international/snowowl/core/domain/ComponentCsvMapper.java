@@ -23,7 +23,7 @@ import java.util.Map;
  */
 public interface ComponentCsvMapper<T> {
 	
-	public default List<String> getPreferredHeaderOrder() {
+	public default List<String> getPreferredHeaders() {
 		return List.of();
 	}
 	
