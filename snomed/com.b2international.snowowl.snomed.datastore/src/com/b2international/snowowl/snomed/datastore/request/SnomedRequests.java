@@ -280,6 +280,14 @@ public abstract class SnomedRequests {
 	}
 	
 	/**
+	 * Returns a request builder to ensure all SCT component IDs are registered in the CIS
+	 * @return SNOMED CT identifier synchronization request builder
+	 */
+	public static SnomedIdentifierSyncRequestBuilder prepareSync() {
+		return new SnomedIdentifierSyncRequestBuilder();
+	}
+	
+	/**
 	 * Returns the central class that provides access to the SNOMED CT RF2 services.
 	 * @return central SNOMED CT RF2 client
 	 */
