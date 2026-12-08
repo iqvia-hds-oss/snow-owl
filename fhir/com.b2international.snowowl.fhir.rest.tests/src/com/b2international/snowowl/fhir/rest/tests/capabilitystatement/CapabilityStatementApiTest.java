@@ -21,11 +21,15 @@ import static com.b2international.snowowl.test.commons.rest.RestExtensions.given
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.hasItems;
 import static org.hamcrest.CoreMatchers.notNullValue;
+import static org.hamcrest.CoreMatchers.startsWith;
+import static org.hamcrest.core.Every.everyItem;
 
 import org.hl7.fhir.r5.model.CapabilityStatement;
 import org.hl7.fhir.r5.model.Enumerations.CapabilityStatementKind;
 import org.hl7.fhir.r5.model.OperationDefinition;
+import org.junit.FixMethodOrder;
 import org.junit.Test;
+import org.junit.runners.MethodSorters;
 
 import com.b2international.snowowl.fhir.rest.tests.FhirRestTest;
 
@@ -34,6 +38,7 @@ import com.b2international.snowowl.fhir.rest.tests.FhirRestTest;
  * 
  * @since 8.0.0
  */
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 public class CapabilityStatementApiTest extends FhirRestTest {
 	
 	@Test(timeout = 15000)
@@ -124,5 +129,67 @@ public class CapabilityStatementApiTest extends FhirRestTest {
 			.body("parameter[6].name", equalTo("default"))
 			.body("parameter[6].valueCode", equalTo("5.0.0"));
 	}
-
+	
+	/**
+	 * Intentionally running it as x_forwarded as the last test in this class to trigger caching of CapabilityStatement with 
+	 * requests without using any of the proxy forwarded headers, as that can result in incorrectly cached URL values for certain parts of the statement
+	 */
+	@Test
+	public void x_forwarded() throws Exception {
+		givenAuthenticatedRequest(FHIR_ROOT_CONTEXT)
+			.header("X-Forwarded-Proto", "https") // simulate SSL termination somewhere else
+			.header("X-Forwarded-Host", "dev.ontology-platform.iqvia.com") // host on a different URL using a proxy
+			.header("X-Forwarded-Prefix", "") // empty header should be allowed to clear out the /snowowl prefix, so customers can use /fhir only
+			.when().get("metadata")
+			.then()
+			.assertThat()
+			.statusCode(200)
+			.body("resourceType", equalTo("CapabilityStatement"))
+			.body("url", equalTo("https://dev.ontology-platform.iqvia.com/fhir/metadata"))
+			.body("implementation.url", equalTo("https://dev.ontology-platform.iqvia.com/fhir"))
+			.body("rest[0].resource.operation.definition.flatten()", everyItem(startsWith("https://dev.ontology-platform.iqvia.com/fhir/OperationDefinition/")));
+	}
+	
+	/**
+	 * Using the X-Forwarded-Prefix: / should behave the same as the empty value, clearing the /snowowl context path when needed.
+	 */
+	@Test
+	public void x_forwarded_prefix_forward_slash() throws Exception {
+		givenAuthenticatedRequest(FHIR_ROOT_CONTEXT)
+			.header("X-Forwarded-Proto", "https") // simulate SSL termination somewhere else
+			.header("X-Forwarded-Host", "dev.ontology-platform.iqvia.com") // host on a different URL using a proxy
+			.header("X-Forwarded-Prefix", "/") // forward slash value should be allowed to clear out the /snowowl prefix, so customers can use /fhir only
+			.header("Forwarded", "")
+			.when().get("metadata")
+			.then()
+			.assertThat()
+			.log().all()
+			.statusCode(200)
+			.body("resourceType", equalTo("CapabilityStatement"))
+			.body("url", equalTo("https://dev.ontology-platform.iqvia.com/fhir/metadata"))
+			.body("implementation.url", equalTo("https://dev.ontology-platform.iqvia.com/fhir"))
+			.body("rest[0].resource.operation.definition.flatten()", everyItem(startsWith("https://dev.ontology-platform.iqvia.com/fhir/OperationDefinition/")));
+	}
+	
+	/**
+	 * Clearing out the new RFC 7239 headers and relying on the old spec should not cause an issue
+	 */
+	@Test
+	public void x_forwarded_with_empty_rfc7239_forwarded() throws Exception {
+		givenAuthenticatedRequest(FHIR_ROOT_CONTEXT)
+			.header("X-Forwarded-Proto", "https") // simulate SSL termination somewhere else
+			.header("X-Forwarded-Host", "dev.ontology-platform.iqvia.com") // host on a different URL using a proxy
+			.header("X-Forwarded-Prefix", "") // empty header should be allowed to clear out the /snowowl prefix, so customers can use /fhir only
+			.header("Forwarded", "")
+			.when().get("metadata")
+			.then()
+			.assertThat()
+			.log().all()
+			.statusCode(200)
+			.body("resourceType", equalTo("CapabilityStatement"))
+			.body("url", equalTo("https://dev.ontology-platform.iqvia.com/fhir/metadata"))
+			.body("implementation.url", equalTo("https://dev.ontology-platform.iqvia.com/fhir"))
+			.body("rest[0].resource.operation.definition.flatten()", everyItem(startsWith("https://dev.ontology-platform.iqvia.com/fhir/OperationDefinition/")));
+	}
+	
 }

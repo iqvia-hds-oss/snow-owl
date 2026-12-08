@@ -171,7 +171,9 @@ public class FhirMetadataController extends AbstractFhirController {
 			.toUriString();
 		
 		if ("terminology".equals(mode)) {
-			var terminologyCapabilities = metadataSupplier.get().terminologyCapabilities();
+			var terminologyCapabilities = metadataSupplier.get().terminologyCapabilities()
+					// make sure we copy the cached object before setting the URLs, otherwise we end up polluting the cached state
+					.copy();
 			
 			// Inject the variable code system component list into the fixed terminology capabilities instance
 			final List<TerminologyCapabilitiesCodeSystemComponent> codeSystemComponents = FhirRequests.codeSystems()
@@ -189,11 +191,22 @@ public class FhirMetadataController extends AbstractFhirController {
 			
 			var capabilityStatement = metadataSupplier.get()
 				.capabilityStatementMap()
-				.get(fhirVersion);
+				.get(fhirVersion)
+				// make sure we copy the cached object before setting the URLs, otherwise we end up polluting the cached state
+				.copy();
 			
-			// override/set URL values
+			// override/set URL values on the CapabilityStatement and its OperationDefinitions
 			capabilityStatement.setUrl(resourceUrl);
 			capabilityStatement.getImplementation().setUrl(baseUrl);
+			
+			for (var rest : capabilityStatement.getRest()) {
+				for (var restResource : rest.getResource()) {
+					for (var resourceOperation : restResource.getOperation()) {
+						// definition at this point is a single String denoting the Operation ID, use it to build the actual URL for the request
+						resourceOperation.setDefinition(buildOperationUrl(resourceOperation.getDefinition()));
+					}
+				}
+			}
 			
 			return toResponseEntity(capabilityStatement, accept, _format, _pretty);
 		}
@@ -377,7 +390,9 @@ public class FhirMetadataController extends AbstractFhirController {
 				if (operationDefinition != null) {
 					resource.addOperation(new CapabilityStatement.CapabilityStatementRestResourceOperationComponent()
 						.setName(operationDefinition.getName())
-						.setDefinition(buildOperationUrl(operation))
+						// XXX using the raw operation ID as definition value here for caching purposes
+						// this must be replaced with the actual full URL when serving the request
+						.setDefinition(operation) 
 					);
 				}
 			});
