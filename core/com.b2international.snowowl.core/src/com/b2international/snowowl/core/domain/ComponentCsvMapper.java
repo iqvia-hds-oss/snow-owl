@@ -1,5 +1,5 @@
 /*
- * Copyright 2020-2024 B2i Healthcare, https://b2ihealthcare.com
+ * Copyright 2026 B2i Healthcare, https://b2ihealthcare.com
  * 
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,15 +23,21 @@ import java.util.Map;
  */
 public interface ComponentCsvMapper<T> {
 	
+	/**
+	 * List of preferred headers which should be always present in the CSV file in this order, even in empty files.
+	 * Note that the final CSV might have other "dynamic" headers but those should all appear after these in the generated CSV.
+	 * 
+	 * @return Preferred headers
+	 */
 	public default List<String> getPreferredHeaders() {
 		return List.of();
 	}
 	
 	/**
-	 * Serialize item as one or more CSV rows.
+	 * Map item as one or more CSV rows.
 	 * 
 	 * @param component
-	 * @return
+	 * @return CSV rows
 	 */
 	public List<? extends Map<String, String>> toRows(T component);
 }
