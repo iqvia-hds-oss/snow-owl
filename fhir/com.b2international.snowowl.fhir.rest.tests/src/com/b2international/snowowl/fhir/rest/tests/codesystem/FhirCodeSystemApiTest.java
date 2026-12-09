@@ -579,6 +579,38 @@ public class FhirCodeSystemApiTest extends FhirRestTest {
 			.body("status", equalTo("draft"));
 	}
 	
+	@Test
+	public void GET_CodeSystemId_forwarded_clear() throws Exception {
+		givenAuthenticatedRequest(FHIR_ROOT_CONTEXT)
+			.header("X-Forwarded-Proto", "https") // simulate SSL termination somewhere else
+			.header("X-Forwarded-Host", "dev.ontology-platform.iqvia.com") // host on a different URL using a proxy
+			.header("X-Forwarded-Prefix", "/") // forward slash value should be allowed to clear out the /snowowl prefix, so customers can use /fhir only
+			.when().get(CODESYSTEM_ID, getTestCodeSystemId())
+			.then().assertThat()
+			.statusCode(200)
+			.body("resourceType", equalTo("CodeSystem"))
+			.body("id", equalTo(getTestCodeSystemId()))
+			.body("url", equalTo(FhirModelHelpers.SNOMED_BASE_URI_STRING))
+			.body("version", equalTo(getTestCodeSystemUrl()))
+			.body("status", equalTo("draft"));
+	}
+	
+	@Test
+	public void GET_CodeSystemId_forwarded_different() throws Exception {
+		givenAuthenticatedRequest(FHIR_ROOT_CONTEXT)
+			.header("X-Forwarded-Proto", "https") // simulate SSL termination somewhere else
+			.header("X-Forwarded-Host", "dev.ontology-platform.iqvia.com") // host on a different URL using a proxy
+			.header("X-Forwarded-Prefix", "/api") // forward slash value can have a different context path as well
+			.when().get(CODESYSTEM_ID, getTestCodeSystemId())
+			.then().assertThat()
+			.statusCode(200)
+			.body("resourceType", equalTo("CodeSystem"))
+			.body("id", equalTo(getTestCodeSystemId()))
+			.body("url", equalTo(FhirModelHelpers.SNOMED_BASE_URI_STRING))
+			.body("version", equalTo(getTestCodeSystemUrl()))
+			.body("status", equalTo("draft"));
+	}
+	
 	//Summary-count should not be allowed for non-search type operations?
 	//https://www.hl7.org/fhir/search.html#summary
 	@Test

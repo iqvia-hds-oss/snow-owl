@@ -25,7 +25,6 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.firewall.HttpFirewall;
 import org.springframework.security.web.firewall.StrictHttpFirewall;
-import org.springframework.web.filter.ForwardedHeaderFilter;
 
 import com.b2international.snowowl.core.rest.util.CORSFilter;
 import com.b2international.snowowl.core.util.PlatformUtil;
@@ -58,7 +57,7 @@ public class SnowOwlSecurityConfig {
 		});
 
 		// handle X-Forwarded headers
-		http.addFilterBefore(new ForwardedHeaderFilter(), BasicAuthenticationFilter.class);
+		http.addFilterBefore(new AsyncForwardedHeaderFilter(), BasicAuthenticationFilter.class);
 		
 		// add dev time CORS filter
 		if (PlatformUtil.isDevVersion()) {
