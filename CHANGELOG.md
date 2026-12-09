@@ -1,6 +1,35 @@
 # Change Log
 All notable changes to this project will be documented in this file.
 
+## 10.5.0
+
+### Core
+- Add support for `termType` filter in generic concept search endpoint (#1862)
+- Add support for dynamic `text/csv` responses when performing concept searches on the LCS API (#1876)
+
+### FHIR
+- Numerous Improvements to pass FHIR Validator tests (#1838, #1845, #1847, #1848, #1849, #1852, #1854, #1856, #1860, #1864)
+- Refactor exception handling in FHIR requests and support tx-issue-type details in OperationOutcome issues (#1855)
+
+
+### Bugs/Improvements
+- [api] resolve async execution error when a reverse proxy tries to override the /snowowl context path with some other route (#1883)
+- [api] properly respond with HTTP 406 when media type is not accepted by the given endpoint (1730b987b6970b7ef21744f89e56a32ff2ecc4d4)
+- [api] order message converters to favor `application/json` over `text/csv` when an operation does not define it (#1876)
+- [fhir] prevent cache pollution of CapabilityStatement and TerminologyCapabilities (#1880)
+- [snomed] index computed axiom relationships on inactive OWL axiom members as well (#1868)
+
+### Dependencies
+- Bump Jackson libraries to 2.23.0
+- Bump Guava to 33.8.0-jre
+- Bump netty to 4.1.141.Final
+- Bump Jacoco to 0.8.16
+- Bump lz4-java to 1.15.0
+- Bump commons-lang3 to 3.22.0
+- Bump net-bytebuddy to 1.18.17
+- Bump bucket4j to 8.23.0
+- Bump rest-assured libraries to 7.0.0
+
 ## 10.4.2
 
 ### Bugs/Improvements
