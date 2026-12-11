@@ -1,6 +1,11 @@
 # Change Log
 All notable changes to this project will be documented in this file.
 
+## 10.5.1
+
+### Bugs/Improvements
+- [api] ensure that FHIR $lookup calls that do not require expand of additional fields on concepts do not fail with an NPE (#1884)
+
 ## 10.5.0
 
 ### Core
