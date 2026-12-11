@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 B2i Healthcare, https://b2ihealthcare.com
+ * Copyright 2023-2026 B2i Healthcare, https://b2ihealthcare.com
  * 
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,6 +16,7 @@
 package com.b2international.snowowl.core.request;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 import org.junit.Test;
 
@@ -69,5 +70,15 @@ public class ExpandParserTest {
 	@Test(expected = BadRequestException.class)
 	public void parseNonJson() throws Exception {
 		ExpandParser.parse("refsets");
+	}
+	
+	@Test
+	public void parseNull() throws Exception {
+		assertNull(ExpandParser.parse(null));
+	}
+	
+	@Test
+	public void parseEmpty() throws Exception {
+		assertNull(ExpandParser.parse(""));
 	}
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2011-2023 B2i Healthcare, https://b2ihealthcare.com
+ * Copyright 2011-2026 B2i Healthcare, https://b2ihealthcare.com
  * 
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,13 +20,13 @@ import java.util.Map;
 
 import com.b2international.commons.exceptions.BadRequestException;
 import com.b2international.commons.options.Options;
-import com.b2international.commons.options.OptionsBuilder;
 import com.b2international.snowowl.core.api.SnowowlRuntimeException;
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Strings;
 
 /**
  * @since 4.5
@@ -38,6 +38,9 @@ public class ExpandParser {
 	private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
 	public static Options parse(final String expand) {
+		if (Strings.isNullOrEmpty(expand)) {
+			return null;
+		}
 		
 		boolean inQuote = false;
 		boolean backslash = false;
