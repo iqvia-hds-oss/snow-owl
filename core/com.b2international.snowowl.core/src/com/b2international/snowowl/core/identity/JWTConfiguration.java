@@ -23,6 +23,7 @@ public class JWTConfiguration {
 	// XXX do NOT set or validate any of the following fields, these are checked runtime depending on what is configured
 	// JWT configuration
 	private String issuer;
+	private String audience;
 	private String jws;
 	private String secret;
 	private String signingKey;
@@ -34,6 +35,10 @@ public class JWTConfiguration {
 	
 	public String getIssuer() {
 		return issuer;
+	}
+	
+	public String getAudience() {
+		return audience;
 	}
 	
 	public String getUserIdClaimProperty() {
@@ -73,10 +78,13 @@ public class JWTConfiguration {
 	public void setEmailClaimProperty(String emailClaimProperty) {
 		this.userIdClaimProperty = emailClaimProperty;
 	}
-
 	
 	public void setIssuer(String issuer) {
 		this.issuer = issuer;
+	}
+
+	public void setAudience(String audience) {
+		this.audience = audience;
 	}
 	
 	public void setJws(String jws) {

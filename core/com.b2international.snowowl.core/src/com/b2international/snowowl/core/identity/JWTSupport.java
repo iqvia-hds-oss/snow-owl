@@ -133,14 +133,14 @@ public class JWTSupport implements JWTGenerator {
 
 		if (algorithm == null) {
 			// both signing and verification is disabled
-			generator = JWT_GENERATOR_DISABLED;
 			verifier = JWT_VERIFIER_DISABLED;
-		} else if (rsaKeyProvider != null && rsaKeyProvider.getPrivateKey() == null) {
 			generator = JWT_GENERATOR_DISABLED;
+		} else if (rsaKeyProvider != null && rsaKeyProvider.getPrivateKey() == null) {
 			verifier = createJWTVerifier(algorithm, config);
+			generator = JWT_GENERATOR_DISABLED;
 		} else {
-			generator = new DefaultJWTGenerator(algorithm, config.getIssuer(), config.getUserIdClaimProperty(), config.getPermissionsClaimProperty(), instantSource);
 			verifier = createJWTVerifier(algorithm, config);
+			generator = new DefaultJWTGenerator(algorithm, config.getIssuer(), config.getAudience(), config.getUserIdClaimProperty(), config.getPermissionsClaimProperty(), instantSource);
 		}
 	}
 
@@ -255,11 +255,16 @@ public class JWTSupport implements JWTGenerator {
 
 	public static final com.auth0.jwt.JWTVerifier createJWTVerifier(Algorithm algorithm, final JWTConfiguration conf) {
 		if (Strings.isNullOrEmpty(conf.getIssuer())) {
-			throw new IllegalArgumentException("'issuer' of supplied configuration must not be null or empty.");
+			throw new IllegalArgumentException("'issuer' of supplied JWT configuration must not be null or empty.");
+		}
+		
+		if (Strings.isNullOrEmpty(conf.getAudience())) {
+			throw new IllegalArgumentException("'audience' of supplied JWT configuration must not be null or empty.");
 		}
 		
 		return JWT.require(algorithm)
 				.withIssuer(conf.getIssuer())
+				.withAudience(conf.getAudience())
 				.acceptLeeway(3L) // 3 seconds
 				.build();
 	}
