@@ -20,14 +20,15 @@ package com.b2international.snowowl.core.identity;
  */
 public class JWTConfiguration {
 
-	private static final String SNOW_OWL_ISSUER = "Snow Owl";
-	
+	// XXX do NOT set or validate any of the following fields, these are checked runtime depending on what is configured
 	// JWT configuration
-	private String issuer = SNOW_OWL_ISSUER;
+	private String issuer;
 	private String jws;
 	private String secret;
 	private String signingKey;
 	private String verificationKey;
+	
+	// default claim settings that are usually found in tokens
 	private String userIdClaimProperty = "sub";
 	private String permissionsClaimProperty = "permissions";
 	

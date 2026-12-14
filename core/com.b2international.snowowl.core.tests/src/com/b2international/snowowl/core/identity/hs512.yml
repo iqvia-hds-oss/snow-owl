@@ -1,2 +1,3 @@
 jws: HS512
 secret: secret
+issuer: HS512-test

@@ -57,6 +57,12 @@ public class JWTConfigurationTest extends BaseIdentityPluginTest {
 			.isInstanceOf(BadRequestException.class)
 			.hasMessage("JWT token verification is not configured.");
 	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void hs256_NoIssuer() throws Exception {
+		IdentityConfiguration conf = readConfig("hs256_noissuer.yml");
+		new IdentityPlugin().initJWT(env, conf);
+	}
 	
 	@Test(expected = SnowOwl.InitializationException.class)
 	public void hs256_NoSecret() throws Exception {
@@ -110,6 +116,12 @@ public class JWTConfigurationTest extends BaseIdentityPluginTest {
 		JWTSupport jwtSupport = new IdentityPlugin().initJWT(env, conf);
 		// generate a key with an invalid expiration value
 		jwtSupport.generate("test@example.com", Map.of(), "");
+	}
+	
+	@Test(expected = IllegalArgumentException.class)
+	public void hs512_NoIssuer() throws Exception {
+		IdentityConfiguration conf = readConfig("hs512_noissuer.yml");
+		new IdentityPlugin().initJWT(env, conf);
 	}
 	
 	@Test(expected = SnowOwl.InitializationException.class)

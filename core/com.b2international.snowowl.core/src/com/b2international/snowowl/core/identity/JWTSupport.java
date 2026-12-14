@@ -254,12 +254,18 @@ public class JWTSupport implements JWTGenerator {
 	}
 
 	public static final com.auth0.jwt.JWTVerifier createJWTVerifier(Algorithm algorithm, final JWTConfiguration conf) {
-		return JWT.require(algorithm).withIssuer(conf.getIssuer()).acceptLeeway(3L) // 3 seconds
+		if (Strings.isNullOrEmpty(conf.getIssuer())) {
+			throw new IllegalArgumentException("'issuer' of supplied configuration must not be null or empty.");
+		}
+		
+		return JWT.require(algorithm)
+				.withIssuer(conf.getIssuer())
+				.acceptLeeway(3L) // 3 seconds
 				.build();
 	}
 
 	public static final Algorithm throwUnsupportedJws(JWTConfiguration config, RSAKeyProvider keyProvider) {
-		throw new SnowOwl.InitializationException(String.format("Unsupported JWT token signing algorithm: %s", config.getJws()));
+		throw new SnowOwl.InitializationException("Unsupported JWT token signing algorithm: %s", config.getJws());
 	}
 
 	/**

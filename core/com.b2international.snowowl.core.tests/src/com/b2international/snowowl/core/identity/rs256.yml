@@ -1,4 +1,5 @@
 jws: RS256
+issuer: RS256-test
 signingKey: |
   -----BEGIN PRIVATE KEY-----
   MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQD6cC0IzIczoqEC

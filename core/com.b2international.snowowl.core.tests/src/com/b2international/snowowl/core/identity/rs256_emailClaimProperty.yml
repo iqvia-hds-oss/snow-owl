@@ -1,2 +1,3 @@
 jws: RS256
+issuer: RS256-emailClaimProperty-test
 emailClaimProperty: http://example.com/userId

@@ -1,4 +1,5 @@
 jws: RS512
+issuer: RS512-test
 signingKey: |
   -----BEGIN PRIVATE KEY-----
   MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQD6cC0IzIczoqEC
