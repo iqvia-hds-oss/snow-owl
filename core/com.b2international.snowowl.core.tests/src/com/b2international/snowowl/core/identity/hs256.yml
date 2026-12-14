@@ -1,3 +1,4 @@
 jws: HS256
 secret: secret
 issuer: HS256-test
+audience: HS256-test-aud

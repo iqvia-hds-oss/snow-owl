@@ -64,6 +64,12 @@ public class JWTConfigurationTest extends BaseIdentityPluginTest {
 		new IdentityPlugin().initJWT(env, conf);
 	}
 	
+	@Test(expected = IllegalArgumentException.class)
+	public void hs256_NoAudience() throws Exception {
+		IdentityConfiguration conf = readConfig("hs256_noaudience.yml");
+		new IdentityPlugin().initJWT(env, conf);
+	}
+	
 	@Test(expected = SnowOwl.InitializationException.class)
 	public void hs256_NoSecret() throws Exception {
 		IdentityConfiguration conf = readConfig("hs256_nosecret.yml");
@@ -121,6 +127,12 @@ public class JWTConfigurationTest extends BaseIdentityPluginTest {
 	@Test(expected = IllegalArgumentException.class)
 	public void hs512_NoIssuer() throws Exception {
 		IdentityConfiguration conf = readConfig("hs512_noissuer.yml");
+		new IdentityPlugin().initJWT(env, conf);
+	}
+	
+	@Test(expected = IllegalArgumentException.class)
+	public void hs512_NoAudience() throws Exception {
+		IdentityConfiguration conf = readConfig("hs512_noaudience.yml");
 		new IdentityPlugin().initJWT(env, conf);
 	}
 	
@@ -219,6 +231,8 @@ public class JWTConfigurationTest extends BaseIdentityPluginTest {
 
 		JwksIdentityProviderConfig jwksConf = (JwksIdentityProviderConfig) conf.getProviderConfigurations().get(0);
 		assertThat(jwksConf.getUserIdClaimProperty()).isEqualTo("http://example.com/userId");
+		assertThat(jwksConf.getIssuer()).isEqualTo("RS256-emailClaimProperty-jwks-test");
+		assertThat(jwksConf.getAudience()).isEqualTo("RS256-emailClaimProperty-jwks-test-aud");
 	}
 
 	@Test
