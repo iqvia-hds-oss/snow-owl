@@ -1,11 +1,12 @@
 #
-# Copyright 2011-2025 B2i Healthcare, https://b2ihealthcare.com
+# Copyright 2011-2026 B2i Healthcare, https://b2ihealthcare.com
 #
 
 identity:
   # configure JWS and secret for JWT authorization
   jws: HS256
   secret: secret
+  issuer: core-rest-tests
   providers:
     - file:
         name: users

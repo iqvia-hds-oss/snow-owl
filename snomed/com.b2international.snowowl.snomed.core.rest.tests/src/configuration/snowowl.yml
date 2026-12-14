@@ -5,6 +5,7 @@
 identity:
   jws: HS512
   secret: secret
+  issuer: snomed-core-rest-tests
   providers:
     - file:
         name: users

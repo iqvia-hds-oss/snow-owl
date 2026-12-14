@@ -76,6 +76,7 @@ public class ApiKeyApiTest {
 		DecodedJWT decoded = JWT.decode(token);
 		assertThat(decoded.getClaim("permissions").asList(String.class)).containsOnly("*:*");
 		assertThat(decoded.getExpiresAt()).isNotNull();
+		assertThat(decoded.getIssuer()).isEqualTo("core-rest-tests");
 	}
 	
 	@Test
@@ -94,23 +95,18 @@ public class ApiKeyApiTest {
 		DecodedJWT decoded = JWT.decode(token);
 		assertThat(decoded.getClaim("permissions").asList(String.class)).containsOnly("*:*");
 		assertThat(decoded.getExpiresAt().getTime()).isGreaterThan(expectedExpirationMin);
+		assertThat(decoded.getIssuer()).isEqualTo("core-rest-tests");
 	}
 	
 	@Test
 	public void generateApiKey_username_password_no_expiration() throws Exception {
-		var token = RestExtensions.assertGenerateToken(Json.object(
+		RestExtensions.assertGenerateToken(Json.object(
 			"username", RestExtensions.USER,
 			"password", RestExtensions.PASS,
 			"expiration", ""
 		))
-		.statusCode(200)
-		.body("accessToken", notNullValue())
-		.extract()
-		.body().<String>path("accessToken");
-		
-		DecodedJWT decoded = JWT.decode(token);
-		assertThat(decoded.getClaim("permissions").asList(String.class)).containsOnly("*:*");
-		assertThat(decoded.getExpiresAt()).isNull();
+		.statusCode(400)
+		.body("message", equalTo("'expiration' value must be specified."));
 	}
 	
 	@Test
@@ -128,6 +124,7 @@ public class ApiKeyApiTest {
 		DecodedJWT decoded = JWT.decode(token);
 		assertThat(decoded.getClaim("permissions").asList(String.class)).containsOnly("read:SNOMEDCT");
 		assertThat(decoded.getExpiresAt()).isNotNull();
+		assertThat(decoded.getIssuer()).isEqualTo("core-rest-tests");
 	}
 	
 	@Test
@@ -147,6 +144,7 @@ public class ApiKeyApiTest {
 		DecodedJWT decodedExp = JWT.decode(tokenWith2SecExp);
 		assertThat(decodedExp.getExpiresAt().getTime()).isLessThan(nextDay);
 		assertThat(decodedExp.getClaim("permissions").asList(String.class)).containsOnly("*:*");
+		assertThat(decodedExp.getIssuer()).isEqualTo("core-rest-tests");
 		
 		var refreshedToken = RestExtensions.assertGenerateToken(Json.object(
 			"token", tokenWith2SecExp,
@@ -160,6 +158,7 @@ public class ApiKeyApiTest {
 		DecodedJWT decodedRefreshed = JWT.decode(refreshedToken);
 		assertThat(decodedRefreshed.getClaim("permissions").asList(String.class)).containsOnly("*:*");
 		assertThat(decodedRefreshed.getExpiresAt().getTime()).isGreaterThan(nextDay);
+		assertThat(decodedRefreshed.getIssuer()).isEqualTo("core-rest-tests");
 	}
 	
 	@Test
@@ -202,6 +201,7 @@ public class ApiKeyApiTest {
 		.body().<String>path("accessToken");
 		
 		DecodedJWT decoded = JWT.decode(refreshedToken);
+		assertThat(decoded.getIssuer()).isEqualTo("core-rest-tests");
 		assertThat(decoded.getClaim("permissions").asList(String.class)).containsOnly("read:SNOMEDCT");
 	}
 	
