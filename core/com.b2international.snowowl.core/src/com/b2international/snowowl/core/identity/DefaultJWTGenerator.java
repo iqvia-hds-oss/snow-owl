@@ -59,6 +59,9 @@ final class DefaultJWTGenerator implements JWTGenerator {
 	
 	@Override
 	public String generate(String userId, Map<String, Object> claims, String expiration) {
+		if (Strings.isNullOrEmpty(expiration)) {
+			throw new BadRequestException("'expiration' value must be specified.");
+		}
 		
 		/*
 		 * XXX: If userIdClaimProperty is different from "sub", we add it as a separate
@@ -71,13 +74,11 @@ final class DefaultJWTGenerator implements JWTGenerator {
 			.withIssuedAt(new Date())
 			.withClaim(userIdClaimProperty, userId);
 		
-		if (!Strings.isNullOrEmpty(expiration)) {
-			try {
-				TimeValue expirationTimeValue = TimeValue.parseTimeValue(expiration, "expiration");
-				builder.withExpiresAt(Date.from(instantSource.instant().plusSeconds(expirationTimeValue.getSeconds())));
- 			} catch (IllegalArgumentException e) {
- 				throw new BadRequestException("Invalid 'expiration' value: %s", expiration).withDeveloperMessage(e.getMessage());
- 			}
+		try {
+			TimeValue expirationTimeValue = TimeValue.parseTimeValue(expiration, "expiration");
+			builder.withExpiresAt(Date.from(instantSource.instant().plusSeconds(expirationTimeValue.getSeconds())));
+		} catch (IllegalArgumentException e) {
+			throw new BadRequestException("Invalid 'expiration' value: %s", expiration).withDeveloperMessage(e.getMessage());
 		}
 		
 		// add claims

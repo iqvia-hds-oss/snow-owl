@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 B2i Healthcare, https://b2ihealthcare.com
+ * Copyright 2023-2026 B2i Healthcare, https://b2ihealthcare.com
  * 
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,6 +17,8 @@ package com.b2international.snowowl.core.rest.admin;
 
 import java.util.List;
 
+import com.b2international.snowowl.core.identity.JWTSupport;
+
 /**
  * @since 8.9.1
  */
@@ -25,7 +27,7 @@ public class ApiKeyCreateRequest {
 	private String username;
 	private String password;
 	private String token;
-	private String expiration = "1d";
+	private String expiration = JWTSupport.DEFAULT_EXPIRATION;
 	private List<String> permissions;
 
 	public String getUsername() {

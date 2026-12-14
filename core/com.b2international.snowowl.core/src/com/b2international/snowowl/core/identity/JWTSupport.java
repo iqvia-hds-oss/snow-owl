@@ -49,6 +49,11 @@ import com.google.common.hash.Hashing;
  */
 public class JWTSupport implements JWTGenerator {
 
+	/**
+	 * Default expiration time for locally generated JWTs.
+	 */
+	public static final String DEFAULT_EXPIRATION = "1d";
+	
 	// known public/private RSA key pair headers (PEM file format, Base64 encoded DER keys)
 	private static final String PUBLIC_HEADER = "-----BEGIN PUBLIC KEY-----";
 	private static final String PUBLIC_FOOTER = "-----END PUBLIC KEY-----";
@@ -57,24 +62,24 @@ public class JWTSupport implements JWTGenerator {
 
 	// Configuration Map that create supported JWT token signing/verification algorithms
 	public static final Map<String, BiFunction<JWTConfiguration, RSAKeyProvider, Algorithm>> SUPPORTED_JWS_ALGORITHMS = Map
-			.of("HS256",
-					(config, keyProvider) -> Optional.ofNullable(config.getSecret()).map(Algorithm::HMAC256)
-							.orElseThrow(() -> new SnowOwl.InitializationException(
-									String.format("'secret' is required to configure '%s' for JWT token signing/verification.", config.getJws()))),
-					"HS512",
-					(config, keyProvider) -> Optional.ofNullable(config.getSecret()).map(Algorithm::HMAC512)
-							.orElseThrow(() -> new SnowOwl.InitializationException(
-									String.format("'secret' is required to configure '%s' for JWT token signing/verification.", config.getJws()))),
-					"RS256",
-					(config, keyProvider) -> Optional.ofNullable(keyProvider).map(Algorithm::RSA256)
-							.orElseThrow(() -> new SnowOwl.InitializationException(String.format(
-									"'verificationKey' and optionally 'signingKey' (PKCS#8 PEM) configuration settings are required to use '%s' for JWT token signing/verification.",
-									config.getJws()))),
-					"RS512",
-					(config, keyProvider) -> Optional.ofNullable(keyProvider).map(Algorithm::RSA512)
-							.orElseThrow(() -> new SnowOwl.InitializationException(String.format(
-									"'verificationKey' and optionally 'signingKey' (PKCS#8 PEM) configuration settings are required to use '%s' for JWT token signing/verification.",
-									config.getJws()))));
+				.of("HS256",
+				(config, keyProvider) -> Optional.ofNullable(config.getSecret()).map(Algorithm::HMAC256)
+						.orElseThrow(() -> new SnowOwl.InitializationException(
+								String.format("'secret' is required to configure '%s' for JWT token signing/verification.", config.getJws()))),
+				"HS512",
+				(config, keyProvider) -> Optional.ofNullable(config.getSecret()).map(Algorithm::HMAC512)
+						.orElseThrow(() -> new SnowOwl.InitializationException(
+								String.format("'secret' is required to configure '%s' for JWT token signing/verification.", config.getJws()))),
+				"RS256",
+				(config, keyProvider) -> Optional.ofNullable(keyProvider).map(Algorithm::RSA256)
+						.orElseThrow(() -> new SnowOwl.InitializationException(String.format(
+								"'verificationKey' and optionally 'signingKey' (PKCS#8 PEM) configuration settings are required to use '%s' for JWT token signing/verification.",
+								config.getJws()))),
+				"RS512",
+				(config, keyProvider) -> Optional.ofNullable(keyProvider).map(Algorithm::RSA512)
+						.orElseThrow(() -> new SnowOwl.InitializationException(String.format(
+								"'verificationKey' and optionally 'signingKey' (PKCS#8 PEM) configuration settings are required to use '%s' for JWT token signing/verification.",
+								config.getJws()))));
 
 	// Disabled JWT Verifier implementation that throws an exception if any verification related logic would be required
 	private static final JWTVerifier JWT_VERIFIER_DISABLED = new JWTVerifier() {
@@ -149,7 +154,7 @@ public class JWTSupport implements JWTGenerator {
 	}
 
 	public String generate(String email, Map<String, Object> claims) {
-		return generator.generate(email, claims, null /*no expiration*/);
+		return generator.generate(email, claims, DEFAULT_EXPIRATION);
 	}
 	
 	@Override
@@ -158,7 +163,7 @@ public class JWTSupport implements JWTGenerator {
 	}
 
 	public String generate(User user) {
-		return generator.generate(user, null /*no expiration*/);
+		return generator.generate(user, DEFAULT_EXPIRATION);
 	}
 	
 	@Override

@@ -21,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 
@@ -37,6 +38,8 @@ import com.b2international.snowowl.core.plugin.ClassPathScanner;
  * @since 8.1
  */
 public class JWTConfigurationTest extends BaseIdentityPluginTest {
+	
+	private final static InstantSource TIME = InstantSource.tick(InstantSource.system(), Duration.ofSeconds(1));
 	
 	@After
 	public void after() {
@@ -66,19 +69,19 @@ public class JWTConfigurationTest extends BaseIdentityPluginTest {
 		IdentityConfiguration conf = readConfig("hs256.yml");
 		JWTSupport jwtSupport = new IdentityPlugin().initJWT(env, conf);
 		// generate a key then verify it without errors
+		var beforeGenerationTime = TIME.instant();
 		String jwt = jwtSupport.generate("test@example.com", Map.of());
 		DecodedJWT token = jwtSupport.verify(jwt);
 		assertThat(token.getAlgorithm()).isEqualTo("HS256");
-		assertThat(token.getExpiresAt()).isNull();
+		assertThat(token.getExpiresAt()).isEqualTo(beforeGenerationTime.plus(1L, ChronoUnit.DAYS));
 	}
 	
 	@Test
 	public void hs256_withExpiresAt() throws Exception {
 		IdentityConfiguration conf = readConfig("hs256.yml");
-		InstantSource instantSource = InstantSource.tick(InstantSource.system(), Duration.ofSeconds(1));
-		JWTSupport jwtSupport = new IdentityPlugin().initJWT(env, conf, instantSource);
+		JWTSupport jwtSupport = new IdentityPlugin().initJWT(env, conf, TIME);
 		// generate a key then verify it without errors
-		Instant beforeGenerationTime = instantSource.instant();
+		Instant beforeGenerationTime = TIME.instant();
 		String jwt = jwtSupport.generate("test@example.com", Map.of(), "5s");
 		DecodedJWT token = jwtSupport.verify(jwt);
 		assertThat(token.getAlgorithm()).isEqualTo("HS256");
@@ -91,6 +94,22 @@ public class JWTConfigurationTest extends BaseIdentityPluginTest {
 		JWTSupport jwtSupport = new IdentityPlugin().initJWT(env, conf);
 		// generate a key with an invalid expiration value
 		jwtSupport.generate("test@example.com", Map.of(), "-5s");
+	}
+	
+	@Test(expected = BadRequestException.class)
+	public void hs256_withNullExpiresAt() throws Exception {
+		IdentityConfiguration conf = readConfig("hs256.yml");
+		JWTSupport jwtSupport = new IdentityPlugin().initJWT(env, conf);
+		// generate a key with an invalid expiration value
+		jwtSupport.generate("test@example.com", Map.of(), null);
+	}
+	
+	@Test(expected = BadRequestException.class)
+	public void hs256_withEmptyExpiresAt() throws Exception {
+		IdentityConfiguration conf = readConfig("hs256.yml");
+		JWTSupport jwtSupport = new IdentityPlugin().initJWT(env, conf);
+		// generate a key with an invalid expiration value
+		jwtSupport.generate("test@example.com", Map.of(), "");
 	}
 	
 	@Test(expected = SnowOwl.InitializationException.class)
