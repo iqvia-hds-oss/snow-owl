@@ -15,6 +15,8 @@
  */
 package com.b2international.snowowl.snomed.datastore.request;
 
+import static com.b2international.snowowl.snomed.common.SnomedConstants.Concepts.MODULE_ROOT;
+
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -51,7 +53,7 @@ final class SnomedIdentifierSyncRequest implements Request<RepositoryContext, Bo
 		Set<String> unreleasedIds = Sets.newHashSet();
 		
 		List<String> intModuleIds = SnomedRequests.prepareSearchConcept()
-			.filterByEcl("<900000000000443000")
+			.filterByEcl("<" + MODULE_ROOT)
 			.setFields(SnomedDocument.Fields.ID)
 			.build("SNOMEDCT")
 			.execute(context)
@@ -102,7 +104,7 @@ final class SnomedIdentifierSyncRequest implements Request<RepositoryContext, Bo
 		if (!codeSystem.equals("SNOMEDCT")) {
 			
 			SnomedRequests.prepareSearchConcept()
-				.filterByEcl("<900000000000443000")
+				.filterByEcl("<" + MODULE_ROOT)
 				.setFields(SnomedDocument.Fields.ID)
 				.build(codeSystem)
 				.execute(context)
