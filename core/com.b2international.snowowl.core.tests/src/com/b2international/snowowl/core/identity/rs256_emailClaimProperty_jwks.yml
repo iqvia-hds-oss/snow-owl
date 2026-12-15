@@ -1,4 +1,6 @@
 providers:
   - jwks:
       jws: RS256
+      issuer: RS256-emailClaimProperty-jwks-test
+      audience: RS256-emailClaimProperty-jwks-test-aud
       emailClaimProperty: http://example.com/userId

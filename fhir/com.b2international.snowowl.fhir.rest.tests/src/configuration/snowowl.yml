@@ -6,6 +6,8 @@ identity:
   # configure JWS and secret for JWT authorization
   jws: HS256
   secret: secret
+  issuer: fhir-rest-tests
+  audience: http://localhost/snowowl
   providers:
     - file:
         name: users

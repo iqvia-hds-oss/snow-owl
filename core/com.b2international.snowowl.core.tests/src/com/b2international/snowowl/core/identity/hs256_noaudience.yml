@@ -1,0 +1,3 @@
+jws: HS256
+secret: secret
+issuer: HS256-noaudience-test

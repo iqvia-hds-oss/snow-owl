@@ -1,4 +1,6 @@
 jws: RS512
+issuer: RS512-test
+audience: RS256-test-aud
 signingKey: |
   -----BEGIN PRIVATE KEY-----
   MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQD6cC0IzIczoqEC

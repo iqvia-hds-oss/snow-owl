@@ -31,6 +31,9 @@ public class JwksIdentityProviderConfig implements IdentityProviderConfig {
 	private String issuer;
 	
 	@NotEmpty
+	private String audience;
+	
+	@NotEmpty
 	private String jws;
 	
 	@NotEmpty
@@ -41,6 +44,10 @@ public class JwksIdentityProviderConfig implements IdentityProviderConfig {
 	
 	public String getIssuer() {
 		return issuer;
+	}
+	
+	public String getAudience() {
+		return audience;
 	}
 	
 	public String getJws() {
@@ -61,6 +68,10 @@ public class JwksIdentityProviderConfig implements IdentityProviderConfig {
 	
 	public void setIssuer(String issuer) {
 		this.issuer = issuer;
+	}
+	
+	public void setAudience(String audience) {
+		this.audience = audience;
 	}
 	
 	public void setJws(String jws) {
@@ -89,6 +100,7 @@ public class JwksIdentityProviderConfig implements IdentityProviderConfig {
 		final JWTConfiguration jwtConfiguration = new JWTConfiguration();
 		jwtConfiguration.setJws(jws);
 		jwtConfiguration.setIssuer(issuer);
+		jwtConfiguration.setAudience(audience);
 		jwtConfiguration.setUserIdClaimProperty(userIdClaimProperty);
 		jwtConfiguration.setPermissionsClaimProperty(permissionsClaimProperty);
 		return jwtConfiguration;

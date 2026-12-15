@@ -1,4 +1,6 @@
 jws: RS256
+issuer: RS256-test
+audience: RS256-test-aud
 signingKey: |
   -----BEGIN PRIVATE KEY-----
   MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQD6cC0IzIczoqEC

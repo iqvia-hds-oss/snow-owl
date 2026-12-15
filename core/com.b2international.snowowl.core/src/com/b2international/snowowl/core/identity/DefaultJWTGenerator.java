@@ -39,6 +39,7 @@ final class DefaultJWTGenerator implements JWTGenerator {
 
 	private final Algorithm algorithm;
 	private final String issuer;
+	private final String audience;
 	private final String userIdClaimProperty;
 	private final String permissionsClaimProperty;
 	private final InstantSource instantSource;
@@ -46,12 +47,14 @@ final class DefaultJWTGenerator implements JWTGenerator {
 	public DefaultJWTGenerator(
 		final Algorithm algorithm, 
 		final String issuer, 
+		final String audience, 
 		final String userIdClaimProperty, 
 		final String permissionsClaimProperty, 
 		final InstantSource instantSource
 	) {
 		this.algorithm = checkNotNull(algorithm);
-		this.issuer = issuer;
+		this.issuer = checkNotNull(issuer);
+		this.audience = checkNotNull(audience);
 		this.userIdClaimProperty = userIdClaimProperty;
 		this.permissionsClaimProperty = permissionsClaimProperty;
 		this.instantSource = checkNotNull(instantSource);
@@ -59,6 +62,9 @@ final class DefaultJWTGenerator implements JWTGenerator {
 	
 	@Override
 	public String generate(String userId, Map<String, Object> claims, String expiration) {
+		if (Strings.isNullOrEmpty(expiration)) {
+			throw new BadRequestException("'expiration' value must be specified.");
+		}
 		
 		/*
 		 * XXX: If userIdClaimProperty is different from "sub", we add it as a separate
@@ -67,17 +73,16 @@ final class DefaultJWTGenerator implements JWTGenerator {
 		 */
 		Builder builder = JWT.create()
 			.withIssuer(issuer)
+			.withAudience(audience)
 			.withSubject(userId)
 			.withIssuedAt(new Date())
 			.withClaim(userIdClaimProperty, userId);
 		
-		if (!Strings.isNullOrEmpty(expiration)) {
-			try {
-				TimeValue expirationTimeValue = TimeValue.parseTimeValue(expiration, "expiration");
-				builder.withExpiresAt(Date.from(instantSource.instant().plusSeconds(expirationTimeValue.getSeconds())));
- 			} catch (IllegalArgumentException e) {
- 				throw new BadRequestException("Invalid 'expiration' value: %s", expiration).withDeveloperMessage(e.getMessage());
- 			}
+		try {
+			TimeValue expirationTimeValue = TimeValue.parseTimeValue(expiration, "expiration");
+			builder.withExpiresAt(Date.from(instantSource.instant().plusSeconds(expirationTimeValue.getSeconds())));
+		} catch (IllegalArgumentException e) {
+			throw new BadRequestException("Invalid 'expiration' value: %s", expiration).withDeveloperMessage(e.getMessage());
 		}
 		
 		// add claims

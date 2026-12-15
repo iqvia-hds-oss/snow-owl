@@ -1,4 +1,6 @@
 jws: RS256
+issuer: RS256-test
+audience: RS256-test-aud
 verificationKey: |
   -----BEGIN PUBLIC KEY-----
   MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA+nAtCMyHM6KhAqtetO4/
