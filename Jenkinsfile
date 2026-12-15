@@ -64,7 +64,7 @@ try {
 		stage('Build') {
 
 			withMaven(jdk: 'OpenJDK_25', globalMavenSettingsConfig: custom_maven_global_settings, publisherStrategy: 'EXPLICIT', traceability: true) {
-				sh "./mvnw clean ${mavenPhase} -Dmaven.test.skip=${skipTests} -Dmaven.install.skip=true --show-version --no-transfer-progress --update-snapshots --batch-mode --settings settings.xml -P b2i-repositories"
+				sh "./mvnw clean ${mavenPhase} -Dmaven.test.skip=${skipTests} -Dmaven.install.skip=true --show-version --update-snapshots --batch-mode -P b2i-repositories"
 			}
 
 		}
