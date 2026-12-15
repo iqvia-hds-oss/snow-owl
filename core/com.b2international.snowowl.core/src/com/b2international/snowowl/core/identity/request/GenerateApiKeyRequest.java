@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2025 B2i Healthcare, https://b2ihealthcare.com
+ * Copyright 2019-2026 B2i Healthcare, https://b2ihealthcare.com
  * 
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -31,6 +31,8 @@ import com.b2international.snowowl.core.identity.*;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.common.base.Strings;
 
+import jakarta.validation.constraints.NotEmpty;
+
 /**
  * @since 7.2
  */
@@ -46,6 +48,7 @@ final class GenerateApiKeyRequest implements Request<ServiceProvider, User> {
 	
 	private String token;
 
+	@NotEmpty
 	@JsonProperty
 	private String expiration;
 	
