@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import org.eclipse.core.runtime.IProgressMonitor;
+import org.eclipse.core.runtime.SubMonitor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,26 +50,36 @@ final class SnomedIdentifierSyncRequest implements Request<RepositoryContext, Bo
 	public Boolean execute(RepositoryContext context) {
 		
 		List<String> snomedCodeSystems = getSnomedCodeSystems(context);
+		IProgressMonitor monitor = context.monitor();		
 		
-		Set<String> releasedIds = Sets.newHashSet();
-		Set<String> unreleasedIds = Sets.newHashSet();
-		
-		List<String> intModuleIds = SnomedRequests.prepareSearchConcept()
-			.filterByEcl("<" + MODULE_ROOT)
-			.setFields(SnomedDocument.Fields.ID)
-			.build("SNOMEDCT")
-			.execute(context)
-			.stream()
-			.map(SnomedConcept::getId)
-			.toList();
-		
-		snomedCodeSystems.forEach( codeSystem -> {
-			LOG.info("Processing code system {} ...", codeSystem);
-			collectIds(codeSystem, intModuleIds, releasedIds, unreleasedIds, context);
-		});
-		
-		populateCIS(releasedIds, unreleasedIds, context);
-		return Boolean.TRUE;
+		try {
+			
+			SubMonitor subMonitor = SubMonitor.convert(monitor, snomedCodeSystems.size() * 6);
+			
+			Set<String> releasedIds = Sets.newHashSet();
+			Set<String> unreleasedIds = Sets.newHashSet();
+			
+			List<String> intModuleIds = SnomedRequests.prepareSearchConcept()
+					.filterByEcl("<" + MODULE_ROOT)
+					.setFields(SnomedDocument.Fields.ID)
+					.build("SNOMEDCT")
+					.execute(context)
+					.stream()
+					.map(SnomedConcept::getId)
+					.toList();
+			
+			snomedCodeSystems.forEach( codeSystem -> {
+				LOG.info("Processing code system {} ...", codeSystem);
+				collectIds(codeSystem, intModuleIds, releasedIds, unreleasedIds, context, subMonitor);
+			});
+			
+			populateCIS(releasedIds, unreleasedIds, context);
+			subMonitor.worked(snomedCodeSystems.size() * 3);
+			return Boolean.TRUE;
+			
+		} finally {
+			monitor.done();
+		}
 	}
 	
 	private void populateCIS(Set<String> publishIds, Set<String> assignIds, ServiceProvider context) {
@@ -97,7 +109,7 @@ final class SnomedIdentifierSyncRequest implements Request<RepositoryContext, Bo
 	}
 	
 	private void collectIds(String codeSystem, List<String> intModuleIds, 
-			Set<String> releasedIds, Set<String> unreleasedIds, ServiceProvider context) {
+			Set<String> releasedIds, Set<String> unreleasedIds, ServiceProvider context, SubMonitor subMonitor) {
 		
 		Set<String> moduleIds = Sets.newHashSet();
 	
@@ -127,6 +139,7 @@ final class SnomedIdentifierSyncRequest implements Request<RepositoryContext, Bo
 				.forEach( concepts -> {
 					processComponentBatch(conceptCount, concepts, releasedIds, unreleasedIds);
 				});
+		subMonitor.worked(1);
 		
 		// DESCRIPTIONS
 		LOG.info("Processing description ids..");
@@ -139,6 +152,7 @@ final class SnomedIdentifierSyncRequest implements Request<RepositoryContext, Bo
 			.forEach( descriptions -> {
 				processComponentBatch(descriptionCount, descriptions, releasedIds, unreleasedIds);
 			});
+		subMonitor.worked(1);
 		
 		// RELATIONSHIPS
 		LOG.info("Processing relationship ids..");
@@ -151,6 +165,7 @@ final class SnomedIdentifierSyncRequest implements Request<RepositoryContext, Bo
 			.forEach( relationships -> {
 				processComponentBatch(relationshipCount, relationships, releasedIds, unreleasedIds);
 			});
+		subMonitor.worked(1);
 	}
 	
 	private void processComponentBatch(AtomicInteger batchCount, Iterable<? extends BaseComponent> components, 
