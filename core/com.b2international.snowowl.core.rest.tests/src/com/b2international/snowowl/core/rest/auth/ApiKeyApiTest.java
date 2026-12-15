@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 B2i Healthcare, https://b2ihealthcare.com
+ * Copyright 2025-2026 B2i Healthcare, https://b2ihealthcare.com
  * 
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,7 +17,7 @@ package com.b2international.snowowl.core.rest.auth;
 
 import static com.b2international.snowowl.test.commons.rest.RestExtensions.givenRequestWithToken;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.CoreMatchers.equalTo;
+import static org.hamcrest.CoreMatchers.*;
 import static org.hamcrest.CoreMatchers.notNullValue;
 
 import java.time.Instant;
@@ -106,7 +106,8 @@ public class ApiKeyApiTest {
 			"expiration", ""
 		))
 		.statusCode(400)
-		.body("message", equalTo("'expiration' value must be specified."));
+		.body("message", equalTo("1 validation error"))
+		.body("violations", hasItem("'expiration' must not be empty (was '')"));
 	}
 	
 	@Test
