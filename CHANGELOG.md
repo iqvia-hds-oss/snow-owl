@@ -1,6 +1,15 @@
 # Change Log
 All notable changes to this project will be documented in this file.
 
+## 10.5.2
+
+### Bugs/Improvements
+- [config] make access token audience claim values configurable in both the generated and jwks identity provider settings (#1886)
+- [api] remove the ability to generate tokens with no expiration date (#1886)
+
+### Dependencies
+- Bump netty to 4.1.142.Final
+
 ## 10.5.1
 
 ### Bugs/Improvements
