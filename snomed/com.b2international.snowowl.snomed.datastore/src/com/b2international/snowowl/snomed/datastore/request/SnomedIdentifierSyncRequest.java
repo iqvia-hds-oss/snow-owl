@@ -28,11 +28,13 @@ import org.slf4j.LoggerFactory;
 
 import com.b2international.index.IndexClientFactory;
 import com.b2international.snowowl.core.ServiceProvider;
+import com.b2international.snowowl.core.authorization.AccessControl;
 import com.b2international.snowowl.core.codesystem.CodeSystemRequests;
 import com.b2international.snowowl.core.codesystem.CodeSystems;
 import com.b2international.snowowl.core.domain.BaseComponent;
 import com.b2international.snowowl.core.domain.RepositoryContext;
 import com.b2international.snowowl.core.events.Request;
+import com.b2international.snowowl.core.identity.Permission;
 import com.b2international.snowowl.snomed.common.SnomedTerminologyComponentConstants;
 import com.b2international.snowowl.snomed.core.domain.SnomedConcept;
 import com.b2international.snowowl.snomed.datastore.index.entry.SnomedDocument;
@@ -42,7 +44,7 @@ import com.google.common.collect.Sets;
 /**
  * @since 10.5
  */
-final class SnomedIdentifierSyncRequest implements Request<RepositoryContext, Boolean> {
+final class SnomedIdentifierSyncRequest implements Request<RepositoryContext, Boolean>, AccessControl {
 	
 	private static final Logger LOG = LoggerFactory.getLogger(SnomedIdentifierSyncRequest.class);
 	
@@ -188,6 +190,16 @@ final class SnomedIdentifierSyncRequest implements Request<RepositoryContext, Bo
 				.flatMap(CodeSystems::stream)
 				.map( cs ->  cs.getId())
 				.toList();
+	}
+	
+	@Override
+	public List<Permission> getPermissions(ServiceProvider context, Request<ServiceProvider, ?> req) {
+		return List.of(Permission.ADMIN);
+	}
+	
+	@Override
+	public String getOperation() {
+		return Permission.ALL;
 	}
 
 }
