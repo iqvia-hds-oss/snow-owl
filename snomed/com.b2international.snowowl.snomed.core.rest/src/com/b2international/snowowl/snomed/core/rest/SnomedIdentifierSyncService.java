@@ -19,7 +19,10 @@ import java.net.URI;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.MvcUriComponentsBuilder;
 
 import com.b2international.snowowl.core.rest.AbstractRestService;
@@ -57,9 +60,7 @@ public class SnomedIdentifierSyncService extends AbstractRestService {
 	})
 	@RequestMapping(method = RequestMethod.POST)
 	@ResponseStatus(value=HttpStatus.CREATED)
-	public ResponseEntity<Void> beginSynchronization(
-			@RequestHeader(value = X_AUTHOR, required = false)
-			final String author) {
+	public ResponseEntity<Void> beginSynchronization() {
 		
 		final String jobId = SnomedRequests.prepareSync()
 			.build(SnomedApiConfig.REPOSITORY_ID)
