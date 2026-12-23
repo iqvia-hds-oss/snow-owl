@@ -13,7 +13,7 @@
 
 	<properties>
 		<spring.version>7.0.10</spring.version>
-		<spring.security.version>7.1.2</spring.security.version>
+		<spring.security.version>7.1.3</spring.security.version>
 		<springdoc.version>3.2.0</springdoc.version>
 		<!-- Ensure that Spring Boot version matches the version supported by SpringDoc -->
 		<spring.boot.version>4.1.2</spring.boot.version>
