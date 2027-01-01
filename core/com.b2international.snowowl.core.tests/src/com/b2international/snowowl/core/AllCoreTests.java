@@ -43,6 +43,7 @@ import com.b2international.snowowl.core.request.SearchResourceRequestTest;
 import com.b2international.snowowl.core.request.SortParserTest;
 import com.b2international.snowowl.core.request.io.ImportResponseSerializationTest;
 import com.b2international.snowowl.core.request.search.TermFilterTest;
+import com.b2international.snowowl.core.request.suggest.ConceptSuggestionContextTest;
 import com.b2international.snowowl.core.scripts.GroovyScriptEngineTest;
 import com.b2international.snowowl.core.taxonomy.SimpleTaxonomyGraphTest;
 import com.b2international.snowowl.core.uri.ComponentURITest;
@@ -84,6 +85,7 @@ import com.b2international.snowowl.core.validation.issue.ValidationIssueApiTest;
 	ImportResponseSerializationTest.class,
 	ValidationThreadPoolTest.class,
 	SearchResourceRequestTest.class,
+	ConceptSuggestionContextTest.class,
 	CodeSystemTest.class,
 	GroovyScriptEngineTest.class,
 	EclRewriterTest.class,

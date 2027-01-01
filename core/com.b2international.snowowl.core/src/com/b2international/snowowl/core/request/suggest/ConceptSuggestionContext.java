@@ -77,7 +77,7 @@ public final class ConceptSuggestionContext extends DelegatingContext {
 				.map(term -> term.toLowerCase(Locale.US))
 				.flatMap(lowerCaseTerm -> TOKEN_SPLITTER.splitToList(lowerCaseTerm).stream())
 				.filter(token -> token.length() >= config.minTokenLength) // skip short tokens
-				.filter(token -> !TextConstants.STOP_WORDS_EN.contains(token)) // ignore stopwords from top tokens, so they won't interfere with minShouldMatch
+				.filter(token -> !config.ignoreStopwords || !TextConstants.STOP_WORDS_EN.contains(token))
 				.map(token -> config.stemming ? stemToken(stemmer, token) : token)
 				.forEach(tokenOccurrences::add);
 			
@@ -231,8 +231,12 @@ public final class ConceptSuggestionContext extends DelegatingContext {
 	}
 
 	public List<String> topTokens(int topTokenCount, int minTokenLength, boolean stemming) {
+		return topTokens(topTokenCount, minTokenLength, stemming, true);
+	}
+
+	public List<String> topTokens(int topTokenCount, int minTokenLength, boolean stemming, boolean ignoreStopwords) {
 		try {
-			return topTokenCache.get(new TopTokenConfig(topTokenCount, minTokenLength, stemming));
+			return topTokenCache.get(new TopTokenConfig(topTokenCount, minTokenLength, stemming, ignoreStopwords));
 		} catch (ExecutionException e) {
 			if (e.getCause() instanceof ApiException) {
 				throw (ApiException) e.getCause();
@@ -248,6 +252,6 @@ public final class ConceptSuggestionContext extends DelegatingContext {
 		return stemmer.getCurrent();
 	}
 	
-	private record TopTokenConfig(int topTokenCount, int minTokenLength, boolean stemming) {}
+	private record TopTokenConfig(int topTokenCount, int minTokenLength, boolean stemming, boolean ignoreStopwords) {}
 	
 }

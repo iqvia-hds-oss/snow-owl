@@ -19,6 +19,7 @@ import static com.b2international.snowowl.test.commons.ApiTestConstants.SUGGEST_
 import static com.b2international.snowowl.test.commons.rest.RestExtensions.JSON_UTF8;
 import static com.b2international.snowowl.test.commons.rest.RestExtensions.givenAuthenticatedRequest;
 import static org.hamcrest.CoreMatchers.*;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.number.OrderingComparison.greaterThanOrEqualTo;
 
 import java.util.List;
@@ -69,6 +70,31 @@ public class SnomedSuggestApiTest extends AbstractSnomedApiTest {
 			.body("items[0].id", equalTo(BODY_STRUCTURE_ID));
 	}
 	
+	@Test
+	public void suggestTermWithStopwords() {
+		assertStopwordHandling("term");
+	}
+
+	@Test
+	public void suggestLexicalWithStopwords() {
+		assertStopwordHandling("lexical");
+	}
+
+	private void assertStopwordHandling(String type) {
+		for (boolean ignoreStopwords : List.of(true, false)) {
+			suggest(Json.object(
+				"from", SnomedContentRule.SNOMEDCT.toString(),
+				"like", Json.array("vitamin A"),
+				"suggester", Json.object(
+					"type", type,
+					"ignoreStopwords", ignoreStopwords
+				)
+			))
+				.statusCode(200)
+				.body("topTokens", ignoreStopwords ? containsInAnyOrder("vitamin") : containsInAnyOrder("vitamin", "a"));
+		}
+	}
+
 	@Test
 	public void suggestMlt() {
 		suggest(
