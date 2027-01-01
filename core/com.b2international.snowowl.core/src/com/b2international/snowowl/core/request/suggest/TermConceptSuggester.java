@@ -77,7 +77,7 @@ public final class TermConceptSuggester implements ConceptSuggester {
 	public Promise<Suggestions> suggest(ConceptSuggestionContext context, int limit, String display, List<ExtendedLocale> locales) {
 		
 		// gather top tokens from the context
-		List<String> topTokens = context.topTokens(topTokenCount, minTokenLength, stemming);
+		List<String> topTokens = context.topTokens(topTokenCount, minTokenLength, stemming, ignoreStopwords);
 		
 		// if there are no tokens to search for then shortcut here
 		if (topTokens.isEmpty()) {

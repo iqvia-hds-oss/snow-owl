@@ -81,7 +81,7 @@ public class LexicalSimilarityConceptSuggester implements ConceptSuggester {
 			List<ExtendedLocale> locales) {
 		// gather both the like texts and separately the top tokens from the context
 		List<String> likes = context.streamLikes().limit(LexicalSimilarityTermFilter.MAX_EXACT_TERMS).toList();
-		List<String> topTokens = context.topTokens(topTokenCount, minTokenLength, stemming);
+		List<String> topTokens = context.topTokens(topTokenCount, minTokenLength, stemming, ignoreStopwords);
 		
 		// if there are no tokens to search for then shortcut here
 		if (topTokens.isEmpty()) {
